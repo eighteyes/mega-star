@@ -1,0 +1,6 @@
+{
+  "name": "mega-star",
+  "description": "Adversarial multi-agent pipeline from fuzzy idea to shipped code: brainstorm to plan to build, each phase gated by skeptic QA. Includes build-methodology skills.",
+  "version": "0.1.0",
+  "author": { "name": "eighteyes" }
+}
