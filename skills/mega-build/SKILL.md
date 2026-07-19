@@ -47,6 +47,7 @@ async function buildTask(t, overlap) {
     const r = await agent(`Implement task ${t.id}: ${t.desc}
 Files: ${t.files.join(', ')}. Plan context: read ${args.planDir}/*-context.md first.
 TDD: write the test, see it fail, implement minimally, see it pass. Commit when green.
+GIT SAFETY (non-worktree runs share ONE working tree with every parallel agent): stay on the current branch. ONLY 'git add'+'git commit'; read-only 'git show/log/diff/status' allowed. NEVER checkout/switch/reset/stash/restore/clean — one branch move reverts the tree for ALL agents and can masquerade as data loss. Confirm prior-task files with the Read tool, never with a git working-tree command.
 Verify with: ${t.verify} — run it, include output. ${feedback}`,
       { label: `build:${t.id}`, phase: 'Build', schema: RESULT, agentType: 'dev',
         ...(overlap ? { isolation: 'worktree' } : {}) })
@@ -111,7 +112,7 @@ Full-diff reviewer agent over `BASE_SHA..HEAD` (strengths + Critical/Important/M
 
 1. **Full suite green** — run the project's entire test suite (not just the plan's verify commands); any failure is a Critical.
 2. **tasks.md** all checked; **HUMAN_REVIEW.md** entry (feature, date, session-id, runnable check commands).
-3. **Branch disposition** — AskUserQuestion: merge to main locally / push + open PR / keep branch as-is. Never merge or push without the explicit pick.
+3. **Branch disposition** — offer to continue into **mega-ship** (live test → dev deploy → smoke → merge/PR); it owns the disposition decision. If the user declines shipping, keep the branch as-is — never merge or push from mega-build itself.
 4. **Cleanup** — remove any worktrees the build created; confirm working tree clean.
 
 ## Anti-patterns
